@@ -1,4 +1,5 @@
-import Image from "next/image";
+import MovieGrid from "@/components/MovieGrid";
+import { mockMovies } from "@/lib/mockMovies";
 
 export default function Home() {
   return (
@@ -17,14 +18,19 @@ export default function Home() {
           recommendations based on your movie preferences.
         </p>
       </div>
-      <div className="rounded-xl border border-gray-800 bg-gray-950 p-6">
-        <h2 className="text-2xl font-semibold text-gray-400">Coming next</h2>
+      <section className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold">Trending movies</h2>
+            <p className="mt-1 text-gray-400">
+              For now, these are fake movies. Later, they will come from the
+              TMDb API.
+            </p>
+          </div>
+        </div>
 
-        <p className="mt-2 text-gray-400">
-          In the next step, we will connect to the TMDb API and show real
-          trending movies here.
-        </p>
-      </div>
+        <MovieGrid movies={mockMovies} />
+      </section>
     </section>
   );
 }
