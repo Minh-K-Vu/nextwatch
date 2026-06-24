@@ -1,8 +1,10 @@
 import MovieGrid from "@/components/MovieGrid";
-import { mockMovies } from "@/lib/mockMovies";
+import { getTrendingMovies } from "@/lib/tmdb";
 
-export default function Home() {
+export default async function Home() {
+  const movies = await getTrendingMovies();
   return (
+
     <section className="space-y-6">
       <div>
         <p className="text-sm font-medium uppercase tracking-wide text-gray-400">
@@ -23,13 +25,12 @@ export default function Home() {
           <div>
             <h2 className="text-2xl font-semibold">Trending movies</h2>
             <p className="mt-1 text-gray-400">
-              For now, these are fake movies. Later, they will come from the
-              TMDb API.
+              Movies currently trending this week from TMDb.
             </p>
           </div>
         </div>
 
-        <MovieGrid movies={mockMovies} />
+        <MovieGrid movies={movies} />
       </section>
     </section>
   );

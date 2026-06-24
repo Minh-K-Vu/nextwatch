@@ -7,3 +7,18 @@ export type Movie = {
   posterPath: string | null;
   genres: string[];
 };
+
+export type CastMember = {
+  id: number;
+  name: string;
+  character: string;
+  profilePath: string | null;
+}
+
+export type MovieDetails = Movie & {
+  runtime: number | null;
+  tagline: string | null;
+  backdropPath: string | null;
+  cast: CastMember[];
+  similarMovies: Movie[];
+}
