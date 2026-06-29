@@ -1,5 +1,6 @@
 import MovieGrid from "@/components/MovieGrid";
 import { searchMovies } from "@/lib/tmdb"
+import { SearchForm } from "@/components/SearchForm";
 
 type SearchPageProps = {
   searchParams: Promise<{
@@ -7,8 +8,18 @@ type SearchPageProps = {
   }>;
 };
 
+function getSearchQuery(query: string | string[] | undefined) {
+  if (Array.isArray(query)) {
+    return query[0]?.trim() ?? "";
+  }
+
+  return query?.trim() ?? "";
+}
+
+
 export default async function SearchPage({ searchParams } : SearchPageProps) {
-  const { query = "" } = await searchParams;
+  const params = await searchParams;
+  const query = getSearchQuery(params.query);
   const movies = query ? await searchMovies(query) : [];
   return (
     <section className="space-y-8">
@@ -19,38 +30,36 @@ export default async function SearchPage({ searchParams } : SearchPageProps) {
           Search for movies by title using TMDb data.
         </p>
       </div>
-      <form action="/search" className="flex gap-3">
-        <input
-          type="text"
-          name="query"
-          placeholder="Search for a movie..."
-          defaultValue={query}
-          className="w-full rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 text-white outline-none transition placeholder:text-gray-500 focus:border-gray-400"
-        />
-
-        <button
-          type="submit"
-          className="rounded-lg bg-white px-5 py-3 font-medium text-black transition hover:bg-gray-200"
-        >
-          Search
-        </button>
-      </form>
+      <SearchForm query={query} />
       {query ? (
         <section className="space-y-4">
-          <h2 className="text-2xl font-semibold">
-            Results for &quot;{query}&quot;
-          </h2>
-
+          <div> 
+            <h2 className="text-2xl font-semibold">
+              Results for &quot;{query}&quot;
+            </h2>
+            <p className="mt-1 text-gray-400">
+              Found {movies.length} result{movies.length === 1 ? "" : "s"}.
+            </p>
+          </div>
           {movies.length > 0 ? (
             <MovieGrid movies={movies} />
           ) : (
-            <p className="text-gray-400">No movies found.</p>
+            <div>
+              <p className="text-gray-400">No movies found.</p>
+              <p className="mt-2 text-gray-400">
+                Try searching for a different movie title.
+              </p>
+            </div>
           )}
         </section>
       ) : (
-        <p className="text-gray-400">
-          Type a movie name above to start searching.
-        </p>
+        <div className="rounded-xl border border-gray-800 bg-gray-950 p-6">
+          <h2 className="text-lg font-semibold">Start searching</h2>
+
+          <p className="mt-2 text-gray-400">
+            Type a movie name above to find real movies from TMDb.
+          </p>
+        </div>
       )}
     </section>
   );
