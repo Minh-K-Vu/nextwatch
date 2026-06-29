@@ -147,3 +147,17 @@ export async function getMovieDetails(movieId: number): Promise<MovieDetails> {
     similarMovies: movie.similar.results.slice(0, 6).map(mapTmdbMovieToMovie),
   };
 }
+
+export async function searchMovies(query: string): Promise<Movie[]> {
+    if (!query.trim()) {
+        return [];
+    }
+
+    const encodedQuery = encodeURIComponent(query);
+
+    const data = await tmdbFetch<TmdbListResponse>(
+        `/search/movie?query=${encodedQuery}&language=en-US&include_adult=false`
+    );
+
+    return data.results.map(mapTmdbMovieToMovie);
+}
