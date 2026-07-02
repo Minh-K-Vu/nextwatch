@@ -22,3 +22,8 @@ export type MovieDetails = Movie & {
   cast: CastMember[];
   similarMovies: Movie[];
 }
+
+export type Genre = {
+  id: number;
+  name: string;
+}
