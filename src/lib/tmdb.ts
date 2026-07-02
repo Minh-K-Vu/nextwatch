@@ -47,7 +47,10 @@ type TmdbMovieDetails = {
 }
 
 type TmdbListResponse = {
+    page: number;
     results: TmdbMovieSummary[];
+    total_pages: number;
+    total_results: number; 
 }
 
 type TmdbTrendingMovie = {
@@ -65,6 +68,13 @@ type TmdbTrendingMovie = {
 type TmdbTrendingResponse = {
     results: TmdbTrendingMovie[];
 };
+
+export type MovieSearchResult = {
+    movies: Movie[];
+    page: number;
+    totalPages: number;
+    totalResults: number;
+}
 
 async function tmdbFetch<T>(endpoint: string): Promise<T> {
     const token = process.env.TMDB_ACCESS_TOKEN;
@@ -148,10 +158,20 @@ export async function getMovieDetails(movieId: number): Promise<MovieDetails> {
   };
 }
 
-export async function searchMovies(query: string): Promise<Movie[]> {
+export async function searchMovies(
+    query: string,
+    page: number
+): Promise<MovieSearchResult> {
     if (!query.trim()) {
-        return [];
+        return {
+            movies: [],
+            page: 1,
+            totalPages: 0,
+            totalResults: 0.
+        };
     }
+
+    const safePage = Math.max(1, page);
 
     const encodedQuery = encodeURIComponent(query);
 
@@ -159,5 +179,10 @@ export async function searchMovies(query: string): Promise<Movie[]> {
         `/search/movie?query=${encodedQuery}&language=en-US&include_adult=false`
     );
 
-    return data.results.map(mapTmdbMovieToMovie);
+    return {
+        movies: data.results.map(mapTmdbMovieToMovie),
+        page: data.page,
+        totalPages: data.total_pages,
+        totalResults: data.total_results,
+    };
 }
