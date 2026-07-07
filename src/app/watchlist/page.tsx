@@ -1,4 +1,5 @@
 import { WatchlistContent } from "@/components/WatchlistContent";
+import { WatchlistRecommendations } from "@/components/WatchlistRecommendations";
 
 export default function WatchlistPage() {
   return (
@@ -12,6 +13,7 @@ export default function WatchlistPage() {
       </div>
 
       <WatchlistContent />
+      <WatchlistRecommendations />
     </section>
   );
 }

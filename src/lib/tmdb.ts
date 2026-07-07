@@ -204,3 +204,13 @@ export async function getRecommendedMoviesByGenre(
     );
     return data.results.slice(0, 6).map(mapTmdbMovieToMovie);
 }
+
+export async function getMovieRecommendations(
+    movieId: number
+): Promise<Movie[]> {
+    const data = await tmdbFetch<TmdbListResponse>(
+        `/movie/${movieId}/recommendations?language=en-US&page=1`
+    );
+
+    return data.results.map(mapTmdbMovieToMovie);
+}
