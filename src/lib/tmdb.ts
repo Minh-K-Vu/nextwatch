@@ -1,7 +1,7 @@
 import type { CastMember, Movie, MovieDetails, Genre} from "@/types/movie";
+export { getTmdbImageUrl } from "@/lib/images";
 
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
-const TMDB_IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
 type TmdbMovieSummary = {
     id: number;
@@ -126,12 +126,6 @@ function mapTmdbCastMemberToCastMember(castMember: TmdbCastMember): CastMember {
   };
 }
 
-export function getTmdbImageUrl(path: string | null) {
-    if (!path) {
-        return null;
-    }
-    return `${TMDB_IMAGE_BASE_URL}${path}`;
-}
 
 export async function getTrendingMovies(): Promise<Movie[]> {
   const data = await tmdbFetch<TmdbListResponse>(
@@ -206,7 +200,7 @@ export async function getRecommendedMoviesByGenre(
     genreId: number
 ): Promise<Movie[]> {
     const data = await tmdbFetch<TmdbListResponse>(
-        `/discover/movie?language=en-US&include_adult=false&sort_by=vote_average.desc&vote_count.gte=300&with_genres=${genreId}&page=1`
+        `/discover/movie?language=en-US&include_adult=false&sort_by=vote_average.desc&vote_count.gte=1000&with_genres=${genreId}&page=1`
     );
     return data.results.slice(0, 6).map(mapTmdbMovieToMovie);
 }

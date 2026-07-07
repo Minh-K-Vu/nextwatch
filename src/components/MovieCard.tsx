@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Movie } from "@/types/movie";
-import { getTmdbImageUrl } from "@/lib/tmdb";
+import { getTmdbImageUrl } from "@/lib/images";
 
 type MovieCardProps = {
   movie: Movie;

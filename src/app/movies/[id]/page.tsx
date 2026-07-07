@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import MovieGrid from "@/components/MovieGrid";
 import Image from "next/image"
-import { getTmdbImageUrl, getMovieDetails } from "@/lib/tmdb";
+import { getMovieDetails } from "@/lib/tmdb";
+import { getTmdbImageUrl } from "@/lib/images";
+import { WatchListButton } from "@/components/WatchlistButton";
 
 type MovieDetailsPageProps = {
   params: Promise<{
@@ -85,9 +87,7 @@ export default async function MovieDetailsPage(
                             ))}
                         </div> 
                     </div>
-                    <button className="rounded-lg bg-white px-5 py-3 font-medium text-black transition hover:bg-gray-200">
-                    Add to watchlist
-                    </button>
+                    <WatchListButton movie={movie} />
                 </div>                     
             </div>
             <section className="space-y-4">
