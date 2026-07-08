@@ -18,6 +18,9 @@ export function Navbar() {
           <Link href="/watchlist" className="hover:text-gray-300">
             Watchlist
           </Link>
+          <Link href="/preferences" className="hover:text-gray-300">
+            Preferences
+          </Link>
         </div>
       </nav>
     </header>
