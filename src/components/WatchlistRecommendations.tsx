@@ -4,34 +4,74 @@ import { useEffect, useState } from "react";
 import MovieGrid from "@/components/MovieGrid";
 import { getWatchlistMovies } from "@/lib/watchlist";
 import type { Movie } from "@/types/movie";
+import { getMovieInteractions } from "@/lib/movieInteractions";
 
 type RecommendationResponse = {
   movies: Movie[];
 };
 
+function getUniqueMovieIds(movieIds: number[]) {
+  return Array.from(new Set(movieIds));
+}
+
 export function WatchlistRecommendations() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [recommendationSource, setRecommendationSource] = useState<
+    "liked" | "watchlist" | "none"
+  >("none");
 
   useEffect(() => {
     async function loadRecommendations() {
       const watchlistMovies = getWatchlistMovies();
+      const interactions = getMovieInteractions();
 
-      if (watchlistMovies.length === 0) {
+      const likedMovieIds = interactions
+        .filter((interaction) => interaction.preference === "liked")
+        .map((interaction) => interaction.movie.id);
+
+      const dislikedMovieIds = interactions
+        .filter((interaction) => interaction.preference === "disliked")
+        .map((interaction) => interaction.movie.id);
+
+      const watchedMovieIds = interactions
+        .filter((interaction) => interaction.isWatched)
+        .map((interaction) => interaction.movie.id);
+
+      const watchlistMovieIds = watchlistMovies.map((movie) => movie.id);
+
+      const seedMovieIds =
+        likedMovieIds.length > 0 ? likedMovieIds : watchlistMovieIds;
+
+      setRecommendationSource(
+        likedMovieIds.length > 0
+          ? "liked"
+          : watchlistMovieIds.length > 0
+            ? "watchlist"
+            : "none",
+      );
+
+      if (seedMovieIds.length === 0) {
         setMovies([]);
         setIsLoading(false);
         return;
       }
 
-      const movieIds = watchlistMovies
-        .slice(0, 3)
-        .map((movie) => movie.id)
-        .join(",");
+      const excludedMovieIds = getUniqueMovieIds([
+        ...watchlistMovieIds,
+        ...watchedMovieIds,
+        ...dislikedMovieIds,
+      ]);
+
+      const params = new URLSearchParams();
+
+      params.set("seedMovieIds", seedMovieIds.slice(0, 3).join(","));
+      params.set("excludedMovieIds", excludedMovieIds.join(","));
 
       try {
         const response = await fetch(
-          `/api/recommendations?movieIds=${movieIds}`,
+          `/api/recommendations?${params.toString()}`
         );
 
         if (!response.ok) {
@@ -74,8 +114,8 @@ export function WatchlistRecommendations() {
         <h2 className="text-lg font-semibold">No recommendations yet</h2>
 
         <p className="mt-2 text-gray-400">
-          Add a few movies to your watchlist, then we can suggest similar
-          movies.
+          Like a few movies or add movies to your watchlist so we can suggest
+          what to watch next.
         </p>
       </div>
     );
@@ -85,11 +125,13 @@ export function WatchlistRecommendations() {
     <section className="space-y-4">
       <div>
         <h2 className="text-2xl font-semibold">
-          Recommended from your watchlist
+          Recommended from your preferences
         </h2>
 
         <p className="mt-1 text-gray-400">
-          These movies are suggested based on movies you saved.
+          {recommendationSource === "liked"
+            ? "These movies are based on movies you liked."
+            : "These movies are based on your watchlist."}
         </p>
       </div>
 
