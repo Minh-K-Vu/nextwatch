@@ -1,3 +1,4 @@
+import { scoreRecommendedMovies } from "@/lib/recommendationScoring"
 import { WatchlistContent } from "@/components/WatchlistContent";
 import { WatchlistRecommendations } from "@/components/WatchlistRecommendations";
 

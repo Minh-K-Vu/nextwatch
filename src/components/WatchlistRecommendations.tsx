@@ -1,5 +1,5 @@
 "use client";
-
+import { scoreRecommendedMovies } from "@/lib/recommendationScoring";
 import { useEffect, useState } from "react";
 import MovieGrid from "@/components/MovieGrid";
 import { getWatchlistMovies } from "@/lib/watchlist";
@@ -71,7 +71,7 @@ export function WatchlistRecommendations() {
 
       try {
         const response = await fetch(
-          `/api/recommendations?${params.toString()}`
+          `/api/recommendations?${params.toString()}`,
         );
 
         if (!response.ok) {
@@ -80,7 +80,14 @@ export function WatchlistRecommendations() {
 
         const data = (await response.json()) as RecommendationResponse;
 
-        setMovies(data.movies);
+        // Score the API candidates using the user's local preference data.
+        const scoredMovies = scoreRecommendedMovies({
+          candidateMovies: data.movies,
+          interactions,
+          watchlistMovies,
+        });
+
+        setMovies(scoredMovies);
       } catch {
         setErrorMessage("Could not load recommendations right now.");
       } finally {

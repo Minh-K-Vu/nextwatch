@@ -6,6 +6,9 @@ export type Movie = {
   voteAverage: number;
   posterPath: string | null;
   genres: string[];
+
+  voteCount?: number;
+  popularity?: number;
 };
 
 export type CastMember = {

@@ -28,7 +28,7 @@ function removeDuplicateRecommendations(
 
       seenMovieIds.add(movie.id);
       recommendations.push(movie);
-      if (recommendations.length >= 6) {
+      if (recommendations.length >= 20) {
         return recommendations;
       }
     }
